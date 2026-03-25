@@ -9,13 +9,13 @@ module NumbersInWords
   EPSILON = 0.0000000001
 
   class ToWord
-    attr_reader :that
+    attr_reader :that, :units
 
     def initialize(that, connector: nil, format: nil, units: [])
       @that = that
       @connector = connector || ' point '
       @format = format
-      @units = units || [:Dollars, :Cents]
+      @units = units || [:dollars, :cents]
     end
 
     def to_i
@@ -41,11 +41,18 @@ module NumbersInWords
       return Fraction.in_words(that) if fraction
     end
 
+
     def currency
       return unless @format&.to_sym == :currency
 
       dollars, cents = @that.to_s.split('.').map(&:to_i)
-      "#{NumbersInWords.in_words(dollars)} #{@units[0]} and #{NumbersInWords.in_words(cents || 0)} #{@units[1]}"
+      [
+        NumbersInWords.in_words(dollars),
+        units[0],
+        'and',
+        NumbersInWords.in_words(cents.presence),
+        units[1]
+      ].join(' ')
     end
 
     def decimals
